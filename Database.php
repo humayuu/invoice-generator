@@ -19,7 +19,7 @@ class Database
      *
      */
 
-    public function __construct(string $host, string $dbname, string $user, string $password,)
+    public function __construct(string $host, string $dbname, string $user, string $password)
     {
         try {
 
@@ -56,6 +56,40 @@ class Database
             return false;
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * Function for get result
