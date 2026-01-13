@@ -135,24 +135,34 @@ class Database
     }
 
     /**
-     * Function for update data into the database 
+     * Function for Update Data into Database
      */
+
     public function update($table, $params = [], $where = null, $redirect)
     {
         if (!$this->tableExists($table)) return false;
 
+        $setClauses = [];
+
+        foreach (array_keys($params) as $columns) {
+            $setClauses[] = "$columns = :$columns";
+        }
+
+        $toString = implode(', ', $setClauses);
+
+        $sql = "UPDATE $table SET $toString";
+        if ($where !== null) {
+            $sql .= " WHERE $where";
+        }
+
         try {
-            $columns = implode(', ', array_keys($params));
-            $placeHolders = ':' . implode(', :', array_keys($params));
-            $values = implode(', ', $params);
 
             $this->conn->beginTransaction();
 
-            $sql = "UPDATE $table SET $columns = $placeHolders";
-            if ($where !== null) $sql .= " WHERE $where";
 
             $stmt = $this->conn->prepare($sql);
-            $result =  $stmt->execute([$values]);
+
+            $result = $stmt->execute($params);
 
             if ($result) {
                 $this->conn->commit();
@@ -161,7 +171,7 @@ class Database
             }
         } catch (Exception $e) {
             $this->conn->rollBack();
-            $this->error[] = 'Error in update data into the database ' . $e->getMessage();
+            $this->error[] = 'Error in update data ' . $e->getMessage();
             return false;
         }
     }
@@ -217,30 +227,41 @@ class Database
     /**
      * Function for update status
      */
+    /**
+     * Function to toggle invoice status
+     */
     public function statusUpdate($table, $id, $redirect)
     {
         if (!$this->tableExists($table)) return false;
 
+
         try {
-
-            $stmt = $this->conn->prepare("SELECT * FROM $table WHERE id = ? ");
+            // Use correct column name
+            $stmt = $this->conn->prepare("SELECT * FROM $table WHERE invoice_id = ?");
             $stmt->execute([$id]);
-            $invoice =  $stmt->fetch();
+            $invoice = $stmt->fetch();
 
+            if (!$invoice) {
+                die("Invoice not found.");
+            }
+
+            // Toggle status
             $newStatus = ($invoice['status'] === 'active') ? 'inactive' : 'active';
 
-            $sql = $this->conn->prepare("UPDATE $table SET status = ? WHERE id = ?");
+            $sql = $this->conn->prepare("UPDATE $table SET status = ? WHERE invoice_id = ?");
             $result = $sql->execute([$newStatus, $id]);
 
             if ($result) {
                 header('Location: ' . $redirect);
                 exit;
+            } else {
+                die("Failed to update status.");
             }
         } catch (Exception $e) {
-            $this->error[] = 'Error in update Status ' . $e->getMessage();
-            return false;
+            die("Error updating status: " . $e->getMessage());
         }
     }
+
 
 
     /**
