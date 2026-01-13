@@ -15,6 +15,8 @@
     <link href="./assets/css/icons.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 
 
 
@@ -81,7 +83,7 @@
                         <div class="menu-title">Manage Invoices</div>
                     </a>
                     <ul>
-                        <li> <a href="./index.php"><i class="bi bi-circle"></i>All Invoice</a>
+                        <li> <a href="./invoice.php"><i class="bi bi-circle"></i>All Invoice</a>
                         <li> <a href="./add.php"><i class="bi bi-circle"></i>Add Invoice</a>
                         </li>
                     </ul>

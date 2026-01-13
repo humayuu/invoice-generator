@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['isSubmitted'])) {
     $table = 'user_tbl';
     $email = htmlspecialchars($_POST['email']);
     $password = htmlspecialchars($_POST['password']);
-    $redirect = './invoices/index.php';
+    $redirect = './invoice.php';
 
     $database->attempt($table, $email, $password, $redirect);
 }
