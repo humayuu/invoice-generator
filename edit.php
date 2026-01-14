@@ -2,6 +2,8 @@
 require './config.php';
 require './helper.php';
 
+$database->checkUser('./login.php');
+
 // Generate CSRF Token
 if (empty($_SESSION['__csrf'])) {
     generateCSRFtoken();

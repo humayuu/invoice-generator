@@ -145,7 +145,7 @@ class Auth extends Database
     {
         if (session_status() === PHP_SESSION_NONE) session_start();
 
-        if (isset($_SESSION['userLoggedIn']) || $_SESSION['userLoggedIn'] == true) {
+        if (isset($_SESSION['userLoggedIn']) == true) {
             // Redirect to inserted Location
             header('Location: ' . $redirect);
             exit;

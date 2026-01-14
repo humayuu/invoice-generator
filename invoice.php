@@ -1,5 +1,6 @@
 <?php
 require './config.php';
+$database->checkUser('./login.php');
 
 $serialNumber = 1;
 $table = 'invoice_tbl';
@@ -7,9 +8,21 @@ $rows = "*";
 $join = null;
 $where = "user_id = " . $_SESSION['userId'];
 $order = 'invoice_id DESC';
-$limit = null;
+$limit = 5;
 
-$invoices = $database->all($table, $rows, $join, $where, $order, $limit);
+if (isset($_GET['page'])) {
+    $pageNo = $_GET['page'];
+} else {
+    $pageNo = 1;
+}
+
+$offset = ($pageNo - 1) * $limit;
+
+$invoices = $database->all($table, $rows, $join, $where, $order, $limit, $offset);
+
+
+
+
 require './header.php';
 ?>
 
@@ -37,75 +50,78 @@ require './header.php';
                         <div class="card border shadow-none w-100">
                             <div class="card-body">
                                 <?php if ($invoices): ?>
-                                    <table class="table">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">#</th>
-                                                <th scope="col">Invoice Number</th>
-                                                <th scope="col">Invoice Date</th>
-                                                <th scope="col">Invoice Due Date</th>
-                                                <th scope="col">Total Amount</th>
-                                                <th scope="col">Status</th>
-                                                <th scope="col">Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($invoices as $invoice): ?>
-                                                <tr>
-                                                    <th scope="row"><?= $serialNumber++ ?></th>
-                                                    <td><?= htmlspecialchars($invoice['invoice_number']) ?></td>
-                                                    <td><?= htmlspecialchars($invoice['invoice_date']) ?></td>
-                                                    <td><?= htmlspecialchars($invoice['due_date']) ?></td>
-                                                    <td>$<?= htmlspecialchars($invoice['total_amount']) ?></td>
-                                                    <td class="fs-4">
-                                                        <?php if (htmlspecialchars($invoice['status']) == 'active'): ?>
-                                                            <span class="badge text-bg-primary">Active</span>
-                                                        <?php else: ?>
-                                                            <span class="badge text-bg-danger">Inactive</span>
-                                                        <?php endif; ?>
-                                                    </td>
-                                                    <td>
-                                                        <div class="d-flex align-items-center gap-3 fs-5">
-                                                            <!-- invoice pdf Button -->
-                                                            <a href="./invoice_pdf.php?id=<?= htmlspecialchars($invoice['invoice_id']) ?>"
-                                                                class="text-dark" data-bs-toggle="tooltip"
-                                                                data-bs-placement="bottom" title="Invoice pdf">
-                                                                <i class="bi bi-receipt"></i>
-                                                            </a>
-                                                            <!-- Edit Button -->
-                                                            <a href="./edit.php?id=<?= htmlspecialchars($invoice['invoice_id']) ?>"
-                                                                class="text-primary" data-bs-toggle="tooltip"
-                                                                data-bs-placement="bottom" title="Edit info">
-                                                                <i class="bi bi-pencil-fill"></i>
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Invoice Number</th>
+                                            <th scope="col">Invoice Date</th>
+                                            <th scope="col">Invoice Due Date</th>
+                                            <th scope="col">Total Amount</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($invoices as $invoice): ?>
+                                        <tr>
+                                            <th scope="row"><?= $serialNumber++ ?></th>
+                                            <td><?= htmlspecialchars($invoice['invoice_number']) ?></td>
+                                            <td><?= htmlspecialchars($invoice['invoice_date']) ?></td>
+                                            <td><?= htmlspecialchars($invoice['due_date']) ?></td>
+                                            <td>$<?= htmlspecialchars($invoice['total_amount']) ?></td>
+                                            <td class="fs-4">
+                                                <?php if (htmlspecialchars($invoice['status']) == 'active'): ?>
+                                                <span class="badge text-bg-primary">Active</span>
+                                                <?php else: ?>
+                                                <span class="badge text-bg-danger">Inactive</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-3 fs-5">
+                                                    <!-- invoice pdf Button -->
+                                                    <a href="./invoice_pdf.php?id=<?= htmlspecialchars($invoice['invoice_id']) ?>"
+                                                        class="text-dark" data-bs-toggle="tooltip"
+                                                        data-bs-placement="bottom" title="Invoice pdf">
+                                                        <i class="bi bi-receipt"></i>
+                                                    </a>
+                                                    <!-- Edit Button -->
+                                                    <a href="./edit.php?id=<?= htmlspecialchars($invoice['invoice_id']) ?>"
+                                                        class="text-primary" data-bs-toggle="tooltip"
+                                                        data-bs-placement="bottom" title="Edit info">
+                                                        <i class="bi bi-pencil-fill"></i>
 
-                                                                <?php
+                                                        <?php
                                                                 $icon = ($invoice['status'] == 'active') ? 'hand-thumbs-up' : 'hand-thumbs-down';
                                                                 $class = ($invoice['status'] == 'active') ? 'primary' : 'dark';
                                                                 ?>
-                                                            </a> <!-- status Button -->
-                                                            <a href="./status.php?id=<?= htmlspecialchars($invoice['invoice_id']) ?>"
-                                                                class="text-<?= $class ?>" data-bs-toggle="tooltip"
-                                                                data-bs-placement="bottom" title="status update">
-                                                                <i class="bi bi-<?= $icon ?>-fill"></i>
-                                                            </a>
+                                                    </a> <!-- status Button -->
+                                                    <a href="./status.php?id=<?= htmlspecialchars($invoice['invoice_id']) ?>"
+                                                        class="text-<?= $class ?>" data-bs-toggle="tooltip"
+                                                        data-bs-placement="bottom" title="status update">
+                                                        <i class="bi bi-<?= $icon ?>-fill"></i>
+                                                    </a>
 
-                                                            <!-- Delete Button -->
-                                                            <a href="./delete.php?id=<?= htmlspecialchars($invoice['invoice_id']) ?>"
-                                                                onclick="return confirm('Are your sure?')" class="text-danger"
-                                                                data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                                                title="Delete">
-                                                                <i class="bi bi-trash-fill"></i>
-                                                            </a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
+                                                    <!-- Delete Button -->
+                                                    <a href="./delete.php?id=<?= htmlspecialchars($invoice['invoice_id']) ?>"
+                                                        onclick="return confirm('Are your sure?')" class="text-danger"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom"
+                                                        title="Delete">
+                                                        <i class="bi bi-trash-fill"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                                <?php
+                                    $database->paginator($table, $pageNo, $limit);
+                                    ?>
                                 <?php else: ?>
-                                    <div class="alert alert-danger">
-                                        No Invoice Found!
-                                    </div>
+                                <div class="alert alert-danger">
+                                    No Invoice Found!
+                                </div>
                                 <?php endif; ?>
                             </div>
                         </div>

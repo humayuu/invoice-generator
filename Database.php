@@ -88,7 +88,7 @@ class Database
     /**
      * Function for fetch all data from database 
      */
-    public function all($table, $rows = '*', $join = null, $where = null, $order = null, $limit = null)
+    public function all($table, $rows = '*', $join = null, $where = null, $order = null, $limit = null, $offset = null)
     {
         if (!$this->tableExists($table)) return false;
 
@@ -97,7 +97,7 @@ class Database
             if ($join !== null) $query .= " $join";
             if ($where !== null) $query .= " WHERE $where";
             if ($order !== null) $query .= " ORDER BY $order";
-            if ($limit !== null) $query .= " LIMIT $limit";
+            if ($limit !== null || $offset !== null) $query .= " LIMIT $offset, $limit";
 
             $stmt = $this->conn->prepare($query);
             $stmt->execute();
@@ -112,7 +112,7 @@ class Database
     /**
      * Function for fetch single row from database 
      */
-    public function find($table, $rows = '*', $join = null, $where = null, $order = null, $limit = null)
+    public function find($table, $rows = '*', $join = null, $where = null, $order = null, $limit = null, $offset = null)
     {
 
         if (!$this->tableExists($table)) return false;
@@ -122,7 +122,7 @@ class Database
             if ($join !== null) $query .= " $join";
             if ($where !== null) $query .= " WHERE $where";
             if ($order !== null) $query .= " ORDER BY $order";
-            if ($limit !== null) $query .= " LIMIT $limit";
+            if ($limit !== null || $offset !== null) $query .= " LIMIT $offset, $limit";
 
             $stmt = $this->conn->prepare($query);
             $stmt->execute();
@@ -259,6 +259,60 @@ class Database
             }
         } catch (Exception $e) {
             die("Error updating status: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Function for Pagination
+     */
+    public function paginator($table, $pageNo, $limit)
+    {
+        if (!$this->tableExists($table)) return false;
+
+        if (empty($pageNo)) {
+            $this->error[] = "Page no is required";
+            return false;
+        }
+
+        $stmt = $this->conn->prepare("SELECT COUNT(*) AS total FROM $table");
+        $stmt->execute();
+        $totalRows = $stmt->fetch()['total'];
+        $totalPages = ceil($totalRows / $limit);
+
+
+        if ($totalRows > 5) {
+
+            echo '<nav aria-label="Page navigation example">
+                <ul class="pagination justify-content-end">';
+
+            if ($pageNo > 1) {
+                echo ' <li class="page-item">
+                <a href="?page=' . ($pageNo - 1) . '" class="page-link">Previous</a>
+            </li>';
+            } else {
+                echo '<li class="page-item disabled">
+                <span class="page-link">Previous</span>
+            </li>';
+            }
+
+            for ($i = 1; $i <= $totalPages; $i++) {
+                $activeClass = ($i == $pageNo) ? 'active' : '';
+                echo "<li class='page-item'><a class='page-link " . $activeClass . "' href='?page=" . $i . "'>$i</a></li>";
+            }
+
+
+            if ($pageNo < $totalPages) {
+                echo ' <li class="page-item">
+                <a href="?page=' . ($pageNo + 1) . '" class="page-link">Next</a>
+            </li>';
+            } else {
+                echo '<li class="page-item disabled">
+                <span class="page-link">Next</span>
+            </li>';
+            }
+
+            echo '</ul>
+          </nav>';
         }
     }
 

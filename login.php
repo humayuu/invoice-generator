@@ -2,6 +2,8 @@
 require './config.php';
 require './helper.php';
 
+$database->loggedInUser('./invoice.php');
+
 
 // Generate CSRF Token
 $csrfToken = generateCSRFtoken();
